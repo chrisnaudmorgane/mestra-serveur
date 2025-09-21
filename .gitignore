@@ -4,5 +4,5 @@ node_modules
 .vscode
 build
 dist
-# sessions
+sessions
 .wwebjs_cache
