@@ -1,0 +1,6 @@
+2025/09/21-02:45:47.562 72fc Reusing MANIFEST C:\Users\marli\source\repos\mestra-serveur\sessions\session-user_32wlRoLrdowUTe3YZCNvB7E6tQm\Default\Local Storage\leveldb/MANIFEST-000001
+2025/09/21-02:45:47.573 72fc Recovering log #3
+2025/09/21-02:45:47.581 72fc Reusing old log C:\Users\marli\source\repos\mestra-serveur\sessions\session-user_32wlRoLrdowUTe3YZCNvB7E6tQm\Default\Local Storage\leveldb/000003.log 
+2025/09/21-02:46:47.613 72fc Level-0 table #5: started
+2025/09/21-02:46:47.628 72fc Level-0 table #5: 17552 bytes OK
+2025/09/21-02:46:47.636 72fc Delete type=0 #3

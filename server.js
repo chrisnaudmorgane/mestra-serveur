@@ -31,29 +31,6 @@ app.use(express.json());
 // Stocke les clients WhatsApp par userId
 const clients = new Map();
 
-// Function to find Chrome executable
-function findChrome() {
-  const possiblePaths = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    process.env.LOCALAPPDATA + '\\Google\\Chrome\\Application\\chrome.exe'
-  ];
-  
-  for (const path of possiblePaths) {
-    try {
-      if (require('fs').existsSync(path)) {
-        console.log(`✅ Found Chrome at: ${path}`);
-        return path;
-      }
-    } catch (e) {
-      continue;
-    }
-  }
-  
-  console.log('❌ Chrome not found in standard locations');
-  return null;
-}
-
 // Health check endpoint
 app.get("/health", (req, res) => {
   res.json({ status: "ok", message: "WhatsApp service is running" });
