@@ -516,6 +516,33 @@ app.post("/message", async (req, res) => {
   }
 });
 
+app.post("/check-number", async (req, res) => {
+  const { userId, phoneNumber } = req.body;
+  if (!userId || !phoneNumber) {
+    return res.status(400).json({ error: "userId and phoneNumber required" });
+  }
+
+  const client = clients.get(userId);
+  if (!client) {
+    return res.status(400).json({ error: "Client not found" });
+  }
+  try {
+    const numberId = `${phoneNumber}@c.us`;
+    const isWA = await client.isRegisteredUser(numberId);
+
+
+    if (isWA) {
+      return res.json({ success: true, isWhatsApp: true });
+    } else {
+      return res.json({ success: true, isWhatsApp: false });
+    }
+
+  } catch (err) {
+    console.error("Error checking number:", err);
+    res.status(500).json({ error: "Failed to check number" });
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`WhatsApp service running on http://localhost:${PORT}`);
