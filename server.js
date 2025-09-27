@@ -196,6 +196,8 @@ function getClient(userId) {
 
   // Handle incoming messages
   client.on('message', async (msg) => {
+    if (msg.from.includes('-')) return; // Tous les groupes ont un id avec "-"
+  
     console.log(`📨 Message received for ${userId}: ${msg.body}`);
     
     // Clear conversations cache to force refresh
@@ -313,6 +315,30 @@ app.post("/message", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to send message" });
+  }
+});
+
+// Mark message as read
+app.post("/read", async (req, res) => {
+  const { userId, conversationId, messageId } = req.body;
+
+  if (!userId || !conversationId || !messageId) {
+    return res.status(400).json({ error: "userId, conversationId, and messageId required" });
+  }
+
+  const client = clients.get(userId);
+  if (!client) {
+    return res.status(400).json({ error: "Client not found" });
+  }
+
+  try {
+    const chat = await client.getChatById(conversationId);
+    await chat.sendSeen(); // marque la conversation comme lue
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Failed to mark message as read:", err);
+    res.status(500).json({ error: "Failed to mark message as read" });
   }
 });
 
