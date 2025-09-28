@@ -253,9 +253,17 @@ function getClient(userId) {
             // Filter out group messages - groups have "-" in their ID
             if (msg.from.includes('-')) return;
 
-            // Additional check: verify it's not a group using chat info
+            // Additional check: verify it's not a group or channel using chat info
             const chat = await msg.getChat();
+            
+            // Filter out groups
             if (chat.isGroup) return;
+
+            // Filter out channels (WhatsApp Channels feature)
+            if (chat.isChannel) return;
+
+            // Filter out broadcast lists (legacy broadcast feature)
+            if (chat.isBroadcast) return;
 
             let media = null;
             if (msg.hasMedia) {
