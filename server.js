@@ -38,6 +38,7 @@ app.use(express.json());
 // Store clients and their data
 const clients = new Map();
 const conversationsCache = new Map(); // Cache conversations by userId
+const sentMessageIds = new Map(); // Track messages sent via API to avoid duplicates
 
 // WebSocket handling
 wss.on('connection', (ws, req) => {
@@ -253,9 +254,8 @@ function getClient(userId) {
             // Filter out group messages - groups have "-" in their ID
             if (msg.from.includes('-')) return;
 
-            // Additional check: verify it's not a group or channel using chat info
+            // Additional check: verify it's not a group using chat info
             const chat = await msg.getChat();
-            
             // Filter out groups
             if (chat.isGroup) return;
 
@@ -349,6 +349,100 @@ function getClient(userId) {
         }
     });
 
+    // Handle ALL messages (including those sent from phone)
+    client.on('message_create', async (msg) => {
+        try {
+            // Filter out group messages
+            if (msg.from.includes('-')) return;
+            
+            const chat = await msg.getChat();
+            if (chat.isGroup) return;
+
+            if (chat.isChannel) return; // Skip channels if any
+
+            if (chat.isBroadcast) return; // Skip broadcast lists
+
+            // Only process outgoing messages sent from phone (not from our web interface)
+            if (!msg.fromMe) return;
+
+            // Skip if this message was sent via our API (to avoid duplicates)
+            const userMessageIds = sentMessageIds.get(userId);
+            if (userMessageIds && userMessageIds.has(msg.id._serialized)) {
+                console.log(`⏭️ Skipping duplicate message sent via API: ${msg.id._serialized}`);
+                return;
+            }
+
+            let media = null;
+            if (msg.hasMedia) {
+                try {
+                    const downloaded = await msg.downloadMedia();
+                    media = {
+                        mimetype: downloaded.mimetype,
+                        data: downloaded.data,
+                        filename: downloaded.filename || null,
+                        size: downloaded.data ? Buffer.from(downloaded.data, 'base64').length : 0
+                    };
+                } catch (error) {
+                    console.warn('Failed to download media for outgoing message:', error.message);
+                }
+            }
+
+            // Get contact info
+            const contact = await msg.getContact();
+            const contactName = contact.pushname || contact.name || contact.number || 'Unknown';
+
+            console.log(`📱 Outgoing message from phone detected: ${msg.body} to ${contactName}`);
+
+            // Save outgoing message sent from phone to database
+            try {
+                const response = await fetch(`http://localhost:3000/api/whatsapp/message`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'outgoing',
+                        clerkId: userId,
+                        whatsappMessageId: msg.id._serialized,
+                        toNumber: msg.to.replace('@c.us', ''),
+                        content: msg.body,
+                        messageType: msg.type,
+                        timestamp: msg.timestamp * 1000,
+                        ...(media && { media: media }),
+                    }),
+                });
+
+                const result = await response.json();
+                console.log('📱 Phone outgoing message saved to Convex:', result);
+
+                // Broadcast to WebSocket clients
+                broadcastToUser(userId, {
+                    type: 'message_sent_from_phone',
+                    conversationId: result.conversationId,
+                    message: {
+                        id: msg.id._serialized,
+                        conversationId: result.conversationId,
+                        content: msg.body,
+                        type: msg.type,
+                        direction: 'outgoing',
+                        timestamp: msg.timestamp * 1000,
+                        status: 'sent',
+                        media
+                    }
+                });
+
+            } catch (error) {
+                console.error('Failed to save phone outgoing message:', error);
+            }
+
+            // Clear conversations cache
+            conversationsCache.delete(userId);
+
+        } catch (error) {
+            console.error(`❌ Error processing outgoing message from phone for ${userId}:`, error);
+        }
+    });
+
     client.on('qr', (qr) => {
         console.log(`📱 QR Code generated for ${userId}`);
         broadcastToUser(userId, {
@@ -426,6 +520,20 @@ app.post("/message", async (req, res) => {
     try {
         const chatId = `${to}@c.us`;
         const sentMessage = await client.sendMessage(chatId, message);
+
+        // Track this message ID to avoid duplicate processing
+        if (!sentMessageIds.has(userId)) {
+            sentMessageIds.set(userId, new Set());
+        }
+        sentMessageIds.get(userId).add(sentMessage.id._serialized);
+        
+        // Clean up old message IDs (keep only last 100 per user)
+        const userMessageIds = sentMessageIds.get(userId);
+        if (userMessageIds.size > 100) {
+            const idsArray = Array.from(userMessageIds);
+            const toDelete = idsArray.slice(0, idsArray.length - 100);
+            toDelete.forEach(id => userMessageIds.delete(id));
+        }
 
         // Clear conversations cache
         conversationsCache.delete(userId);
@@ -545,6 +653,12 @@ app.post("/send-media", async (req, res) => {
         const media = new MessageMedia(mimetype, base64, filename || "file");
         const chatId = `${to}@c.us`;
         const sent = await client.sendMessage(chatId, media);
+
+        // Track this message ID to avoid duplicate processing
+        if (!sentMessageIds.has(userId)) {
+            sentMessageIds.set(userId, new Set());
+        }
+        sentMessageIds.get(userId).add(sent.id._serialized);
 
         // Clear conversations cache
         conversationsCache.delete(userId);
