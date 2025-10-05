@@ -4,5 +4,5 @@ services:
     build: .
     container_name: mon-app
     ports:
-      - "3000:3000"
+      - "3002:3002"
     restart: always

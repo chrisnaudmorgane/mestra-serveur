@@ -794,7 +794,7 @@ app.get("/media/:userId/:messageId", async (req, res) => {
     }
 });
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3002;
 server.listen(PORT, '0.0.0.0', () => {
     console.log(`WhatsApp service running on http://localhost:${PORT}`);
     console.log(`Health check available at: http://localhost:${PORT}/health`);
