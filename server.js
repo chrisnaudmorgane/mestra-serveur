@@ -4,6 +4,7 @@ import qrcode from "qrcode";
 import { createServer } from 'http';
 import { WebSocketServer } from 'ws';
 import pkg from 'whatsapp-web.js';
+import cors from "cors";
 
 const { Client, LocalAuth } = WhatsAppWebJS;
 const { MessageMedia } = pkg;
