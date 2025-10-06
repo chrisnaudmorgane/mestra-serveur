@@ -193,7 +193,7 @@ function getClient(userId) {
             dataPath: "./sessions",
         }),
         puppeteer: {
-            executablePath: 'C:\\Users\\marli\\.cache\\puppeteer\\chrome\\win64-140.0.7339.82\\chrome-win64\\chrome.exe',
+            executablePath: '/usr/bin/google-chrome',
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',
