@@ -587,7 +587,7 @@ client.on('message', async (msg) => {
         const contactName = contact.pushname || contact.name || contact.number || 'Unknown';
 
         // 💾 Sauvegarde en base de données
-        const response = await fetch(`http://localhost:3000/api/whatsapp/message`, {
+        const response = await fetch(`https://mestrachat.com/api/whatsapp/message`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -641,7 +641,7 @@ Le service s'intègre avec une API Convex externe pour la persistance des donné
 
 ```javascript
 // Endpoint de sauvegarde
-const API_ENDPOINT = 'http://localhost:3000/api/whatsapp/message';
+const API_ENDPOINT = 'https://mestrachat.com/api/whatsapp/message';
 
 // Structure des données sauvegardées
 {

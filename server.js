@@ -272,7 +272,7 @@ function getClient(userId) {
 
             // Save message to database via our API
             try {
-                const response = await fetch(`http://localhost:3000/api/whatsapp/message`, {
+                const response = await fetch(`https://mestrachat.com/api/whatsapp/message`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -381,7 +381,7 @@ function getClient(userId) {
 
             // Save outgoing message sent from phone to database
             try {
-                const response = await fetch(`http://localhost:3000/api/whatsapp/message`, {
+                const response = await fetch(`https://mestrachat.com/api/whatsapp/message`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -526,7 +526,7 @@ app.post("/message", async (req, res) => {
 
         // Save outgoing message to database via our API
         try {
-            const response = await fetch(`http://localhost:3000/api/whatsapp/message`, {
+            const response = await fetch(`https://mestrachat.com/api/whatsapp/message`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -655,7 +655,7 @@ app.post("/send-media", async (req, res) => {
                 mimetype.startsWith('audio/') ? 'audio' :
                 mimetype.startsWith('video/') ? 'video' : 'document';
 
-            const response = await fetch(`http://localhost:3000/api/whatsapp/message`, {
+            const response = await fetch(`https://mestrachat.com/api/whatsapp/message`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
