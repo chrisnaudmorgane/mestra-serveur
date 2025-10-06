@@ -16,14 +16,6 @@ const wss = new WebSocketServer({ server });
 // Store WebSocket connections by userId
 const wsConnections = new Map();
 
-// Add CORS middleware
-app.use(cors({
-    origin: "https://mestrachat.com",
-    methods: ["GET", "POST", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true
-}));
-
 // Add request logging
 app.use((req, res, next) => {
     console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
