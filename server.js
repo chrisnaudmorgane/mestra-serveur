@@ -186,18 +186,15 @@ function getClient(userId) {
         }),
         puppeteer: {
             executablePath: '/usr/bin/google-chrome',
+            headless: true,
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',
-                '--disable-dev-shm-usage',
-                '--disable-web-security',
-                '--disable-features=VizDisplayCompositor',
-                '--disable-blink-features=AutomationControlled',
-                '--no-first-run',
-                '--no-default-browser-check',
-                '--disable-extensions'
-            ]
-        },
+                '--disable-dev-shm-usage'
+            ],
+            ignoreDefaultArgs: ['--enable-automation']
+        }
+
     });
 
     // Event handlers
